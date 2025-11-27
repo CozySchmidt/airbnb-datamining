@@ -25,7 +25,7 @@ def load_and_preprocess():
     df = pd.read_csv(dataset_path)
 
     # Drop columns that are not intended for clustering
-    drop_columns = ["price", "service fee", "price_bin", "last review"]
+    drop_columns = ["price", "service fee", "last review"]
     df = df.drop(columns=[col for col in drop_columns if col in df.columns])
 
     print(f"Full dataset shape for clustering: {df.shape}")
