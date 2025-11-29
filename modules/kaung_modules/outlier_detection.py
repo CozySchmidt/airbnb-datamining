@@ -5,7 +5,8 @@ import seaborn as sns
 
 from sklearn.ensemble import IsolationForest
 from sklearn.decomposition import PCA
-from IPython.display import display  # ✅ needed for summarize_outliers
+from IPython.display import display  # needed for summarize_outliers
+from pathlib import Path
 
 
 def load_and_preprocess():
@@ -14,10 +15,12 @@ def load_and_preprocess():
 
     We use the full dataset for outlier detection.
     """
-    current_script_dir = os.path.dirname(os.path.abspath(__file__))
-    dataset_path = os.path.join(current_script_dir, "../../dataset/df_scaled.csv")
-    dataset_path = os.path.normpath(dataset_path)
+    try:
+        base_dir = Path(__file__).resolve().parent
+    except NameError:
+        base_dir = Path.cwd()
 
+    dataset_path = (base_dir / "../../dataset/df_scaled.csv").resolve()
     df = pd.read_csv(dataset_path)
 
     # Drop columns that are not meant for modeling
@@ -43,7 +46,7 @@ def run_isolation_forest(df, contamination="auto", random_state=42):
         n_jobs=-1,
     )
 
-    # ✅ fit the model first
+    # fit the model first
     iso.fit(X)
 
     # decision_function: higher scores = less abnormal
