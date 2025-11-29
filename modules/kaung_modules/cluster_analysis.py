@@ -10,6 +10,7 @@ from sklearn.metrics import (
     calinski_harabasz_score,
     davies_bouldin_score,
 )
+from pathlib import Path
 
 
 def load_and_preprocess():
@@ -18,10 +19,12 @@ def load_and_preprocess():
 
     Uses the full dataset (no sampling) for K-Means, since it scales well.
     """
-    current_script_dir = os.path.dirname(os.path.abspath(__file__))
-    dataset_path = os.path.join(current_script_dir, "../../dataset/df_scaled.csv")
-    dataset_path = os.path.normpath(dataset_path)
+    try:
+        base_dir = Path(__file__).resolve().parent
+    except NameError:
+        base_dir = Path.cwd()
 
+    dataset_path = (base_dir / "../../dataset/df_scaled.csv").resolve()
     df = pd.read_csv(dataset_path)
 
     # Drop columns that are not intended for clustering
