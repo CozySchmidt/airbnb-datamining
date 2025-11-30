@@ -1,3 +1,4 @@
 .ipynb_checkpoints/
 dataset/.ipynb_checkpoints/
-modules/kaung_modules/__pycache__/
+.DS_Store
+__pycache__/
