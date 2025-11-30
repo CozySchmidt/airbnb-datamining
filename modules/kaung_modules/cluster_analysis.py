@@ -3,6 +3,7 @@ import os
 import matplotlib.pyplot as plt
 import seaborn as sns
 
+from math import sqrt
 from sklearn.cluster import KMeans
 from sklearn.decomposition import PCA
 from sklearn.metrics import (
@@ -27,38 +28,11 @@ def load_and_preprocess():
     dataset_path = (base_dir / "../../dataset/df_scaled.csv").resolve()
     df = pd.read_csv(dataset_path)
 
-    # Drop columns that are not intended for clustering
     drop_columns = ["price", "service fee", "last review"]
     df = df.drop(columns=[col for col in drop_columns if col in df.columns])
 
     print(f"Full dataset shape for clustering: {df.shape}")
     return df
-
-
-def plot_elbow(df, k_range=range(2, 11), random_state=42):
-    """
-    Plots the K-Means elbow curve (k vs inertia) to help choose k.
-    """
-    X = df.values
-    inertias = []
-
-    for k in k_range:
-        model = KMeans(
-            n_clusters=k,
-            n_init=10,
-            random_state=random_state,
-        )
-        model.fit(X)
-        inertias.append(model.inertia_)
-
-    plt.figure(figsize=(8, 5))
-    plt.plot(list(k_range), inertias, marker="o")
-    plt.xticks(list(k_range))
-    plt.xlabel("Number of clusters k")
-    plt.ylabel("Inertia (within-cluster SSE)")
-    plt.title("K-Means Elbow Plot")
-    plt.tight_layout()
-    plt.show()
 
 
 def get_clusters(df, k=3, random_state=42):
@@ -84,14 +58,10 @@ def get_clusters(df, k=3, random_state=42):
 def visualize_clusters(df_clustered, sample_size=5000, random_state=42):
     """
     Performs PCA and plots a 2D scatterplot colored by cluster labels.
-
-    Uses a sample for plotting only,
-    but clustering itself is done on the full dataset.
     """
     if "Cluster" not in df_clustered.columns:
         raise ValueError("DataFrame must contain a 'Cluster' column.")
 
-    # Sample only for visualization, not for training
     if len(df_clustered) > sample_size:
         df_plot = df_clustered.sample(n=sample_size, random_state=random_state)
     else:
@@ -122,11 +92,7 @@ def visualize_clusters(df_clustered, sample_size=5000, random_state=42):
 
 def calculate_metrics(df_clustered):
     """
-    Calculates clustering quality metrics for the current clustering:
-
-    - Silhouette Score
-    - Calinski-Harabasz Index
-    - Davies-Bouldin Index
+    Calculates clustering quality metrics for the current clustering.
     """
     if "Cluster" not in df_clustered.columns:
         raise ValueError("DataFrame must contain a 'Cluster' column.")
@@ -141,3 +107,31 @@ def calculate_metrics(df_clustered):
     print(f"Silhouette Score        : {sil:.3f}")
     print(f"Calinski-Harabasz Index : {ch:.1f}")
     print(f"Davies-Bouldin Index    : {db:.3f}")
+
+
+def choose_k_by_silhouette(df, k_min=2, k_max=10, random_state=42):
+    """
+    Quickly selects the best k using silhouette score
+    over a limited realistic k range (2–10).
+    """
+    X = df.values
+
+    best_k = None
+    best_sil = -1.0
+
+    for k in range(k_min, k_max + 1):
+        model = KMeans(
+            n_clusters=k,
+            n_init=10,
+            random_state=random_state,
+        )
+        labels = model.fit_predict(X)
+        sil = silhouette_score(X, labels)
+        print(f"k={k}, Silhouette={sil:.3f}")
+
+        if sil > best_sil:
+            best_sil = sil
+            best_k = k
+
+    print(f"Best k={best_k} with Silhouette={best_sil:.3f}")
+    return best_k
