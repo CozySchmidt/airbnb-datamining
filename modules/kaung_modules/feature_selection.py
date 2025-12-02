@@ -76,7 +76,14 @@ def visualize_coefficients(feature_names, coefficients):
     coef_df = coef_df.sort_values(by="coef", key=np.abs, ascending=False)
 
     plt.figure(figsize=(10, 6))
-    sns.barplot(data=coef_df, x="coef", y="feature", palette="viridis")
+    sns.barplot(
+        data=coef_df,
+        x="coef",
+        y="feature",
+        hue="feature",
+        legend=False,
+        palette="viridis"
+    )
     plt.title("Lasso Feature Importance (Non-zero Coefficients)")
     plt.tight_layout()
     plt.show()
