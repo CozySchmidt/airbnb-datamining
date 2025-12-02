@@ -6,7 +6,7 @@ import seaborn as sns
 
 from sklearn.feature_selection import mutual_info_regression
 
-def load_data_for_selection(active_only=True):
+def load_data_for_selection():
     """
         Loads dataset and drops the specific columns defined in your notebook.
     """
@@ -14,8 +14,6 @@ def load_data_for_selection(active_only=True):
     dataset_path = os.path.join(current_script_dir, '../../dataset/df_scaled.csv')
     clean_path = os.path.normpath(dataset_path)
     df = pd.read_csv(clean_path)
-
-    #Make sure to sample only from active listings in length df_sample
     n_samples = min(5000, len(df))
     df_sample = df.sample(n=n_samples)
 
@@ -27,11 +25,9 @@ def compute_mutual_information(df):
     Returns a sorted dataframe of feature importance scores.
     """
 
-    #Separate features and target
     features = df.drop(columns=['price', 'service fee'])
     target = df['price']
 
-    #Turn date string of 'last review' into day integer
     if 'last review' in features.columns:
         features['last review'] = pd.to_datetime(features['last review'], errors='coerce')
         max_date = features['last review'].max()
@@ -52,8 +48,7 @@ def plot_feature_importance(mi_df, top_features=20):
     Plots the top features based on Mutual Information score.
     """
     plt.figure(figsize=(12, 8))
-    
-    # Select top N
+
     data_to_plot = mi_df.head(top_features)
     
     sns.barplot(x='MI_Score', y='Feature', data=data_to_plot, palette='viridis')

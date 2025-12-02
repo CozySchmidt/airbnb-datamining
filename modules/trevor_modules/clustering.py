@@ -66,7 +66,8 @@ def visualize_clusters(df_sample):
     """
     
     pca = PCA(n_components=2)
-    df_sample_pca = pca.fit_transform(df_sample)
+    features = df_sample.drop(columns=['Cluster'])
+    df_sample_pca = pca.fit_transform(features)
 
     plt.figure(figsize=(10, 7))
     sns.scatterplot(
@@ -77,7 +78,7 @@ def visualize_clusters(df_sample):
         s=50, 
         alpha=0.7
     )
-    plt.title(f'Hierarchical Clusters Visualized via PCA')
+    plt.title('Hierarchical Clusters Visualized via PCA')
     plt.xlabel('Principal Component 1')
     plt.ylabel('Principal Component 2')
     plt.legend(title='Cluster')

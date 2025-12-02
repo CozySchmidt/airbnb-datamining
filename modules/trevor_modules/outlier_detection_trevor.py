@@ -53,7 +53,7 @@ def visualize_outliers(df):
         x=df_pca[:, 0], 
         y=df_pca[:, 1], 
         hue=df['Outlier_Label'], 
-        palette={'Normal': 'lightgray', 'Outlier': 'red'}, # Highlight anomalies
+        palette={'Normal': 'lightgray', 'Outlier': 'red'},
         style=df['Outlier_Label'],
         markers={'Normal': 'o', 'Outlier': 'X'},
         s=60,
