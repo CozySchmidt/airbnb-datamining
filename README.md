@@ -1,6 +1,6 @@
 # NYC Airbnb Open Data
 
-This repository contains code, data, and visualizations for analyzing the **NYC Airbnb Open Data** (from Kaggle) as part of the **CMPT 459** final project by **Trevor Schmidt**, **Kaung Thu** and **Ashhal Vellani**. The project aims to explore how listing attributes relate to price and reviews, and to evaluate whether we can predict price range reliably
+This repository contains code, data, and visualizations for analyzing the **NYC Airbnb Open Data** (from Kaggle) as part of the **CMPT 459** final project by **Trevor Schmidt**, **Kaung Thu** and **Ashhal Vellani**. The project aims to explore how listing attributes relate to price and reviews, and to evaluate whether we can predict price range reliably.
 
 ## Project Structure  
 ```plaintext
@@ -57,4 +57,4 @@ Use this *command* to install the libraries, if needed:
     - Cluster_Analysis.ipynb
     - Outlier_Detection.ipynb
     - Feature_Selection.ipynb
-    - Classification.ipynb
+    - Classification_And_Hyperparameter_tuning.ipynb
