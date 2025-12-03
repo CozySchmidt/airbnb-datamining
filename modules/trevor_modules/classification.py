@@ -82,6 +82,9 @@ def tune_and_evaluate_knn(X, y):
     grid = GridSearchCV(KNeighborsClassifier(), param_grid, cv=5, scoring='accuracy', n_jobs=-1)
     grid.fit(X_train, y_train)
 
+    print(f"Optimal k value found: {grid.best_params_['n_neighbors']}")
+    print(f"Best cross-validation score: {grid.best_score_:.3f}")
+
     best_knn = grid.best_estimator_
     y_pred = best_knn.predict(X_test)
 
