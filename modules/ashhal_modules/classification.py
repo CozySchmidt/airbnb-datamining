@@ -6,7 +6,8 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 from sklearn.preprocessing import LabelEncoder, label_binarize
-from sklearn.model_selection import StratifiedKFold, train_test_split, cross_validate
+from sklearn.model_selection import StratifiedKFold, train_test_split, cross_validate, RandomizedSearchCV
+from scipy.stats import loguniform
 from sklearn.metrics import (
     accuracy_score, precision_score, recall_score, f1_score,
     confusion_matrix, ConfusionMatrixDisplay, roc_curve, auc, classification_report,
@@ -165,3 +166,44 @@ def plot_multiclass_roc(y_test: np.ndarray, y_score: np.ndarray, class_names: Li
     plt.legend(loc="lower right", fontsize=9)
     plt.tight_layout()
     plt.show()
+
+# Hyperparameter Tuning
+def svm_param_dists(kernel: str = "rbf") -> dict:
+    if kernel == "rbf":
+        return {
+            "C": loguniform(1e-2, 1e2),
+            "gamma": loguniform(1e-3, 1e1),
+            "class_weight": [None, "balanced"],
+        }
+    else:
+        return {
+            "C": loguniform(1e-2, 1e2),
+            "class_weight": [None, "balanced"],
+        }
+    
+def tune_svm_random(
+    X, y,
+    kernel: str = "rbf",
+    n_iter: int = 40,
+    cv_folds: int = 5,
+    scoring: str = "f1_macro",
+    n_jobs: int | None = None,
+    random_state: int = 42,
+):
+    clf = SVC(kernel=kernel, probability=True, random_state=42)
+    dists = svm_param_dists(kernel)
+    cv = StratifiedKFold(n_splits=cv_folds, shuffle=True, random_state=random_state)
+
+    rs = RandomizedSearchCV(
+        clf, dists, n_iter=n_iter, cv=cv, scoring=scoring,
+        n_jobs=n_jobs, refit=True, random_state=random_state, verbose=0
+    )
+    rs.fit(X, y)
+    return rs
+
+
+def search_summary(search_obj, top: int = 10) -> pd.DataFrame:
+    cvres = pd.DataFrame(search_obj.cv_results_)
+    cols = ["rank_test_score", "mean_test_score", "std_test_score"] + \
+           [c for c in cvres.columns if c.startswith("param_")]
+    return cvres[cols].sort_values("rank_test_score").head(top)
